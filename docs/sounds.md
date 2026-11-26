@@ -35,7 +35,7 @@ Das Board sucht für jeden Sound in dieser Reihenfolge:
 2. Wähle **Mehrere Dateien hochladen** und markiere alle sechs MP3-Dateien auf einmal. Die Zuordnung erfolgt automatisch über den Dateinamen. Alternativ wählst du für jeden Sound einzeln **Datei wählen**.
 3. Mit **▶ Anhören** prüfst du jeden Sound.
 
-Die Dateien bleiben in diesem Browser gespeichert, auch nach einem Neustart. Sie verlassen das Gerät nicht.
+Die Dateien bleiben in diesem Browser gespeichert, auch nach einem Neustart. Sie verlassen das Gerät nicht. Ist das Board im selben Browser schon geöffnet, lädt es neue Uploads automatisch nach.
 
 ![Soundverwaltung](img/sounds.webp)
 

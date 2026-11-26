@@ -12,6 +12,15 @@ export const SOUND_FILES = {
 } as const;
 export type SoundName = keyof typeof SOUND_FILES;
 export const SOUND_NAMES = Object.keys(SOUND_FILES) as SoundName[];
+/** Kanal, über den /sounds dem Board im selben Browser neue Uploads meldet */
+export const SOUND_CHANNEL = "familienduell-sounds";
+export function announceSoundChange() {
+  try {
+    const ch = new BroadcastChannel(SOUND_CHANNEL);
+    ch.postMessage("changed");
+    ch.close();
+  } catch {}
+}
 
 export const SOUND_LABELS: Record<SoundName, string> = {
   intro: "Intro",
@@ -86,13 +95,30 @@ export class SoundPlayer {
   private introSrc: AudioBufferSourceNode | null = null;
   sources: Partial<Record<SoundName, SoundSource>> = {};
   unlocked = false;
+  last: { k: string; src: SoundSource; at: number } | null = null;
+  private channel: BroadcastChannel | null = null;
+
+  constructor() {
+    // Lädt die Sounds neu, sobald auf /sounds in diesem Browser etwas hochgeladen wurde
+    try {
+      this.channel = new BroadcastChannel(SOUND_CHANNEL);
+      this.channel.onmessage = () => {
+        if (this.unlocked) void this.load();
+      };
+    } catch {}
+  }
+
+  get audioState(): string {
+    return this.ctx ? this.ctx.state : "none";
+  }
 
   private ac(): AudioContext {
     if (!this.ctx) {
       const AC = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
       this.ctx = new AC();
     }
-    if (this.ctx.state === "suspended") void this.ctx.resume();
+    // Browser pausieren den Ton z. B. nach Tabwechsel oder beim Umschalten auf HDMI ("interrupted" in Safari)
+    if (this.ctx.state !== "running" && this.ctx.state !== "closed") void this.ctx.resume().catch(() => {});
     return this.ctx;
   }
 
@@ -146,8 +172,13 @@ export class SoundPlayer {
   }
 
   /** Ersatztöne, falls keine MP3 vorhanden ist (aus dem Original übernommen). */
-  private synth(k: SoundName) {
-    const t = this.ac().currentTime;
+  private synth(k: SoundName, retried = false) {
+    const c = this.ac();
+    if (c.state !== "running" && !retried) {
+      void c.resume().then(() => this.synth(k, true), () => {});
+      return;
+    }
+    const t = c.currentTime;
     if (k === "buzz") return [98, 103.5, 147].forEach((f) => this.tone(f, "sawtooth", t, 1, 0.12));
     if (k === "ding" || k === "done") {
       this.tone(1318.5, "sine", t, 1.2, 0.3);
@@ -165,13 +196,16 @@ export class SoundPlayer {
       setTimeout(() => this.play("done"), 1300);
       return;
     }
-    const buf = this.buffers[k as SoundName];
-    if (!buf) return this.synth(k as SoundName);
+    const name = k as SoundName;
+    const buf = this.buffers[name];
     const c = this.ac();
+    this.last = { k: name, src: buf ? (this.sources[name] ?? "server") : "synth", at: Date.now() };
+    if (!buf) return this.synth(name);
     const s = c.createBufferSource();
     s.buffer = buf;
     s.connect(c.destination);
-    s.start();
+    if (c.state === "running") s.start();
+    else c.resume().then(() => s.start(), () => s.start());
     return s;
   }
 

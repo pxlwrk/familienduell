@@ -55,7 +55,7 @@ Oben in der Regie zeigen zwei Anzeigen den Zustand:
 | 🟡 **Board: Ton noch nicht freigeschaltet** | Am Board wurde „Beamer bereit?“ noch nicht angeklickt. |
 | 🔴 **Board offline** | Es besteht gerade keine Verbindung zum Board. |
 
-Unter **Ton testen** spielst du jeden Sound einmal am Board ab. Darunter siehst du, woher jeder Sound kommt (Upload, Server oder Ersatzton).
+Unter **Ton testen** spielst du jeden Sound einmal am Board ab. Darunter meldet das Board selbst, ob der Ton aktiv ist, welcher Sound zuletzt erklungen ist, welcher Browser dort läuft und woher jeder Sound kommt (Upload, Server oder Ersatzton). Neben der Frage siehst du außerdem, ob sie am Board gerade sichtbar oder verdeckt ist.
 
 ## Ein Spieleabend
 
@@ -102,6 +102,7 @@ Jede Runde hat im Fragenkatalog einen Multiplikator (einfach, doppelt oder dreif
 | Taste | Aktion |
 |---|---|
 | `F` | Vollbild |
+| `D` | Diagnose ein- oder ausblenden (Verbindung, Spielstand, Ton) |
 
 ## Lokaler Modus
 
@@ -121,7 +122,7 @@ Du bedienst den Laptop am Beamer selbst und brauchst kein Smartphone? Dann wähl
 
 | Problem | Lösung |
 |---|---|
-| **Kein Ton am Board** | Auf dem Board einmal „Beamer bereit?“ anklicken. Prüfe die Lautstärke des Geräts. In der Regie unter **Ton testen** siehst du, ob die Sounds geladen sind. |
+| **Kein Ton am Board** | Schau in der Regie unter **Ton testen**: Steht dort „gesperrt“, am Board „Beamer bereit?“ anklicken. Steht dort „pausiert“, einmal irgendwo aufs Board klicken oder eine Taste drücken. Steht dort „aktiv“ und unter „Zuletzt gespielt“ erscheint der Sound, kommt der Ton am Gerät an: Prüfe dann Lautstärke und Tonausgabe (bei HDMI landet der Ton oft am Beamer statt an den Lautsprechern). Am Board blendet die Taste **D** dieselben Angaben ein. |
 | **Regie zeigt dauerhaft „Suche Board …“** | Ist das Board mit genau diesem Raumcode geöffnet? Beide Geräte brauchen Internet für den Verbindungsaufbau. Am zuverlässigsten klappt es, wenn Handy und Laptop im selben WLAN sind. |
 | **Gäste-WLAN verbindet nicht** | Manche Gäste- oder Hotel-WLANs verbieten Verbindungen zwischen Geräten. Dann hilft ein Hotspot vom Handy, mit dem sich auch der Laptop verbindet, oder der lokale Modus. Für Dauerprobleme lässt sich ein TURN-Server eintragen (siehe [Deployment](deployment.md)). |
 | **„Board offline“ in der Regie** | Board-Fenster neu laden. Der Spielstand bleibt am Board gespeichert, die Regie verbindet sich nach wenigen Sekunden von selbst. Danach erneut „Beamer bereit?“ anklicken. |

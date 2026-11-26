@@ -113,11 +113,12 @@ function TeamBox({ name, score, lead }: { name: string; score: number; lead: boo
 
 function Question({ text, show }: { text: string; show: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
-  useFit(ref, [text], 48, 30, true);
+  useFit(ref, [text, show], 48, 30, true);
   return (
-    <div className={show ? "" : "veiled"}>
+    <div className={show ? "q-open" : "veiled"}>
       <div className="ask">WIR HABEN 100 LEUTE GEFRAGT:</div>
-      <div className="qtext" ref={ref}>
+      {/* Sichtbarkeit direkt am Element, damit kein Browser einen alten Zustand vererbt */}
+      <div className="qtext" ref={ref} style={{ visibility: show ? "visible" : "hidden" }} aria-hidden={!show}>
         {up(text)}
       </div>
     </div>

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useToast } from "@/components/ui";
-import { deleteUpload, saveUpload, SOUND_FILES, SOUND_LABELS, SOUND_NAMES, SoundPlayer, soundSources, type SoundName } from "@/lib/sounds";
+import { announceSoundChange, deleteUpload, saveUpload, SOUND_FILES, SOUND_LABELS, SOUND_NAMES, SoundPlayer, soundSources, type SoundName } from "@/lib/sounds";
 import type { SoundSource } from "@/lib/types";
 
 const SRC_TEXT: Record<SoundSource, string> = {
@@ -37,6 +37,7 @@ export default function SoundsClient() {
     await saveUpload(n, f);
     player.current = null;
     await refresh();
+    announceSoundChange();
     show(`${SOUND_LABELS[n]} gespeichert.`);
   };
 
@@ -53,6 +54,7 @@ export default function SoundsClient() {
     }
     player.current = null;
     await refresh();
+    announceSoundChange();
     show(n ? `${n} Sound${n > 1 ? "s" : ""} zugeordnet und gespeichert.` : "Keine Datei passte zu den erwarteten Namen (z. B. ding.mp3).");
   };
 
@@ -116,6 +118,7 @@ export default function SoundsClient() {
                     await deleteUpload(n);
                     player.current = null;
                     await refresh();
+                    announceSoundChange();
                   }}
                 >
                   Entfernen

@@ -16,6 +16,9 @@ export default function BoardClient({ room }: { room: string }) {
   const lastSeq = useRef<number | null>(null);
   const lastV = useRef(0);
   const wake = useRef<WakeLockSentinel | null>(null);
+  const stateRef = useRef<GameState | null>(null);
+  const [debug, setDebug] = useState(false);
+  const [, setTick] = useState(0);
 
   // Das Board ist die Zentrale: Regie-Geräte verbinden sich direkt hierher
   useEffect(() => {
@@ -24,6 +27,7 @@ export default function BoardClient({ room }: { room: string }) {
       state: (s) => {
         if (s.v < lastV.current && !isLocal(room)) return;
         lastV.current = s.v;
+        stateRef.current = s;
         setState(s);
       },
       status: setStatus,
@@ -51,6 +55,8 @@ export default function BoardClient({ room }: { room: string }) {
       if (e.type === "sfx") p.play(e.k);
       if (e.type === "intro") p.intro(e.on);
     }
+    // Der Regie sofort melden, was gespielt und angezeigt wird
+    if (fresh.length) setTimeout(() => beatRef.current(), 50);
   }, [state]);
 
   const requestWake = useCallback(async () => {
@@ -78,12 +84,19 @@ export default function BoardClient({ room }: { room: string }) {
   // Herzschlag an die Regie: online, Ton freigeschaltet, Soundquellen
   const beat = useCallback(() => {
     const p = player.current;
+    const s = stateRef.current;
     host.current?.setPresence({
       audio: !!p?.unlocked,
       fullscreen: !!document.fullscreenElement,
       sounds: { ...(p?.sources ?? {}) },
+      audioState: p?.audioState ?? "none",
+      last: p?.last ? { k: p.last.k, src: p.last.src, ago: Date.now() - p.last.at } : null,
+      view: s ? { v: s.v, screen: s.screen, showQ: s.showQ, round: s.round } : undefined,
+      browser: browserName(),
     });
   }, []);
+  const beatRef = useRef(beat);
+  beatRef.current = beat;
 
   useEffect(() => {
     beat();
@@ -101,14 +114,31 @@ export default function BoardClient({ room }: { room: string }) {
     };
   }, [beat, requestWake]);
 
-  // Tastatur: F Vollbild
+  // Tastatur: F Vollbild, D Diagnose. Jeder Klick und jede Taste schaltet den Ton erneut frei.
   useEffect(() => {
+    const wakeAudio = () => {
+      const p = player.current;
+      if (ready && p && p.audioState !== "running") void p.unlock().then(() => beatRef.current());
+    };
     const onKey = (e: KeyboardEvent) => {
+      wakeAudio();
       if (e.key === "f" || e.key === "F") fullscreen();
+      if (e.key === "d" || e.key === "D") setDebug((x) => !x);
     };
     addEventListener("keydown", onKey);
-    return () => removeEventListener("keydown", onKey);
-  }, []);
+    addEventListener("pointerdown", wakeAudio);
+    return () => {
+      removeEventListener("keydown", onKey);
+      removeEventListener("pointerdown", wakeAudio);
+    };
+  }, [ready]);
+
+  // Diagnose jede Sekunde auffrischen, solange sie offen ist
+  useEffect(() => {
+    if (!debug) return;
+    const t = setInterval(() => setTick((x) => x + 1), 1000);
+    return () => clearInterval(t);
+  }, [debug]);
 
   // Mauszeiger nach 2 Sekunden ausblenden
   useEffect(() => {
@@ -161,6 +191,40 @@ export default function BoardClient({ room }: { room: string }) {
         </div>
       )}
       {ready && !isLocal(room) && status === "taken" && <div className="board-msg">{statusLine}</div>}
+      {debug && (
+        <div className="board-debug">
+          <div>DIAGNOSE (TASTE D)</div>
+          <div>RAUM {room} · {statusLine}</div>
+          <div>
+            STAND V{state?.v ?? "-"} · ANSICHT {state?.screen ?? "-"} · FRAGE {state?.showQ ? "SICHTBAR" : "VERDECKT"} · RUNDE {(state?.round ?? 0) + 1}
+          </div>
+          <div>
+            TON {player.current?.unlocked ? "FREIGESCHALTET" : "GESPERRT"} · AUDIO {player.current?.audioState ?? "-"}
+          </div>
+          <div>
+            ZULETZT{" "}
+            {player.current?.last
+              ? `${player.current.last.k} (${player.current.last.src}) VOR ${Math.round((Date.now() - player.current.last.at) / 1000)} S`
+              : "-"}
+          </div>
+          <div>{browserName()}</div>
+        </div>
+      )}
     </div>
   );
+}
+
+function browserName(): string {
+  if (typeof navigator === "undefined") return "";
+  const ua = navigator.userAgent;
+  const checks: [string, RegExp][] = [
+    ["Edge", /Edg\/(\d+)/],
+    ["Opera", /OPR\/(\d+)/],
+    ["Firefox", /(?:Firefox|FxiOS)\/(\d+)/],
+    ["Chrome", /(?:Chrome|CriOS)\/(\d+)/],
+    ["Safari", /Version\/(\d+).*Safari/],
+  ];
+  const hit = checks.map(([n, r]) => [n, ua.match(r)?.[1]] as const).find(([, v]) => v);
+  const os = /iPhone|iPad/.test(ua) ? "iOS" : /Mac/.test(ua) ? "macOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Linux/.test(ua) ? "Linux" : "";
+  return [hit ? `${hit[0]} ${hit[1]}` : "", os].filter(Boolean).join(" · ");
 }

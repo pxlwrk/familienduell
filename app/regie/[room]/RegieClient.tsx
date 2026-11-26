@@ -112,7 +112,12 @@ export default function RegieClient({ room }: { room: string }) {
   const goRound = useCallback(
     async (r: number) => {
       const s = stateRef.current;
-      if (!s || r < 0 || r >= s.catalog.rounds.length || r === s.round) return;
+      if (!s || r < 0 || r >= s.catalog.rounds.length) return;
+      if (r === s.round) {
+        // Gleiche Runde: nur zum Spielbildschirm wechseln (z. B. vom Titel aus)
+        if (s.screen !== "game") dispatch({ type: "screen", screen: "game" });
+        return;
+      }
       if (roundInProgress(s) && !s.banked) {
         const ok = await confirm(
           "Runde wechseln?",
@@ -303,7 +308,14 @@ export default function RegieClient({ room }: { room: string }) {
               ))}
             </div>
             <div className="qrow">
-              <div className="qt">{R.q}</div>
+              <div className="qt">
+                {R.q}
+                {presence?.view && presence.view.screen === "game" && (
+                  <div className="small muted" style={{ fontWeight: 400, marginTop: 4 }}>
+                    Am Board: Frage {presence.view.showQ ? "sichtbar" : "verdeckt"}
+                  </div>
+                )}
+              </div>
               <button className={state.showQ ? "on" : ""} onClick={() => dispatch({ type: "toggleQ" })}>
                 {state.showQ ? "Frage verbergen" : "Frage zeigen"}
               </button>
@@ -450,11 +462,34 @@ export default function RegieClient({ room }: { room: string }) {
               ))}
             </div>
             {presence ? (
-              <div className="snd-list">
-                {SOUND_NAMES.map((n) => (
-                  <FragmentRow key={n} label={SOUND_LABELS[n]} value={presence.sounds[n] ? SRC_LABEL[presence.sounds[n]!] : "wird geladen"} />
-                ))}
-              </div>
+              <>
+                <div className="snd-list">
+                  <FragmentRow
+                    label="Ton am Board"
+                    value={
+                      !presence.audio
+                        ? "gesperrt: „Beamer bereit?“ anklicken"
+                        : presence.audioState === "running"
+                          ? "aktiv"
+                          : `pausiert (${presence.audioState ?? "?"}): einmal aufs Board klicken`
+                    }
+                  />
+                  <FragmentRow
+                    label="Zuletzt gespielt"
+                    value={
+                      presence.last
+                        ? `${SOUND_LABELS[presence.last.k as keyof typeof SOUND_LABELS] ?? presence.last.k} · ${SRC_LABEL[presence.last.src]} · vor ${Math.max(0, Math.round((presence.last.ago + Date.now() - presence.at) / 1000))} s`
+                        : "noch nichts"
+                    }
+                  />
+                  {presence.browser && <FragmentRow label="Browser am Board" value={presence.browser} />}
+                </div>
+                <div className="snd-list">
+                  {SOUND_NAMES.map((n) => (
+                    <FragmentRow key={n} label={SOUND_LABELS[n]} value={presence.sounds[n] ? SRC_LABEL[presence.sounds[n]!] : "wird geladen"} />
+                  ))}
+                </div>
+              </>
             ) : (
               <p className="small muted" style={{ marginTop: 10 }}>
                 Sobald das Board geöffnet ist, siehst du hier, welche Sounds dort bereitstehen.

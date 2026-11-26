@@ -64,4 +64,12 @@ export type Presence = {
   audio: boolean;
   fullscreen: boolean;
   sounds: Partial<Record<string, SoundSource>>;
+  /** Zustand des AudioContext am Board (running, suspended, interrupted …) */
+  audioState?: string;
+  /** Zuletzt gespielter Sound am Board */
+  last?: { k: string; src: SoundSource; ago: number } | null;
+  /** Was das Board gerade tatsächlich anzeigt */
+  view?: { v: number; screen: string; showQ: boolean; round: number };
+  /** Browser des Boards */
+  browser?: string;
 };
