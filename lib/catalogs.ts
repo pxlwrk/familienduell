@@ -5,7 +5,7 @@ export const MAX_ROUNDS = 30;
 
 export const DEFAULT_CATALOG: Catalog = {
   id: "kill-meetings",
-  title: "Kill Meetings",
+  title: "Beispiel",
   subtitle: "Das Familienduell",
   rounds: [
     {

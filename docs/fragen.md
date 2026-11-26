@@ -17,7 +17,7 @@ Unter `/fragen` (oder über den Link auf der Startseite) findest du den Editor.
 - Mit **↑ ↓** sortierst du Runden und Antworten um, **Nach Nennungen sortieren** bringt die Antworten in die richtige Reihenfolge.
 - Ein Hinweisfeld prüft den Katalog und sagt dir freundlich, wenn noch etwas fehlt.
 - Unter **Vorschau auf dem Board** siehst du jede Runde so, wie sie später am Beamer aussieht.
-- Der mitgelieferte **Kill-Meetings-Katalog** ist schreibgeschützt. Mit **Als Kopie bearbeiten** machst du daraus deinen eigenen.
+- Der mitgelieferte Katalog **Beispiel** ist schreibgeschützt. Mit **Als Kopie bearbeiten** machst du daraus deinen eigenen.
 
 ### Katalog ins Spiel laden
 
