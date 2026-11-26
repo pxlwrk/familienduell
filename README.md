@@ -10,18 +10,18 @@
 
 Zwei Teams raten, was 100 Leute gesagt haben. Eine Person führt als Spielleitung durch den Abend und steuert alles bequem vom Smartphone, Tablet oder Laptop. Der Beamer zeigt das Board im Stil der TV-Show: gelbe Leuchtleisten, Stahlrahmen, ein Röhrenbildschirm mit Scanlines und das große rote X, wenn eine Antwort danebenliegt.
 
-Diese Version ist die Weiterentwicklung des liebevoll gebauten Kill-Meetings-Familienduells (eine einzelne HTML-Datei für die Buchparty zu *Kill Meetings*). Alles, was das Original konnte, ist geblieben. Dazu kommen echte Geräteverbindung über das Internet, ein Fragen-Editor und alle Punkte, die im alten README noch offen waren.
+Diese Version ist die Weiterentwicklung des liebevoll gebauten Kill-Meetings-Familienduells (eine einzelne HTML-Datei für die Buchparty zu *Kill Meetings*). Alles, was das Original konnte, ist geblieben. Dazu kommen eine direkte Verbindung zwischen Handy und Beamer-Laptop per WebRTC, ein Fragen-Editor und alle Punkte, die im alten README noch offen waren. **Komplett kostenlos:** keine Datenbank, kein Konto, keine Zugangsschlüssel.
 
 ## Auf einen Blick
 
 | | |
 |---|---|
 | 🎬 **Board wie im Fernsehen** | Originalgetreues Retro-Design, Schreibmaschinen-Aufdecken, rote X-Einblendung, Titel- und Siegerbildschirm. Passt sich jedem Beamer an (16:9 und 4:3). |
-| 📱 **Regie auf dem Handy** | Raumcode oder QR-Code scannen und steuern. Mehrere Regie-Geräte gleichzeitig möglich. |
+| 📱 **Regie auf dem Handy** | QR-Code scannen und steuern. Die Geräte verbinden sich direkt per WebRTC. Mehrere Regie-Geräte gleichzeitig möglich. |
 | 🔊 **Original-Sounds** | Intro, Ding, Buzzer, Punkte, Sieger. Per Upload im Browser oder als Datei auf dem Server, sonst Ersatztöne. |
 | ✍️ **Eigene Fragen** | Fragen-Editor mit Vorschau, beliebig viele Kataloge, Import und Export als JSON (auch das alte `fragen.json`). |
 | ↶ **Rückgängig** | Jede Aktion lässt sich zurücknehmen, auch falsch vergebene Punkte. |
-| 🏠 **Lokaler Modus** | Regie und Board in zwei Fenstern auf einem Laptop, ganz ohne Datenbank. |
+| 🏠 **Lokaler Modus** | Regie und Board in zwei Fenstern auf einem Laptop, ganz ohne Verbindung zwischen Geräten. |
 
 ## Schnellstart
 
@@ -31,13 +31,11 @@ Importiere dieses Repository in Vercel (*Add New → Project*) oder nutze den Bu
 
 [![Mit Vercel veröffentlichen](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fpxlwrk%2Ffamilienduell)
 
-**2. Upstash Redis verbinden**
+Das war es schon. Es gibt keine Datenbank einzurichten und keine Umgebungsvariablen zu setzen. Die App ist eine rein statische Seite, die im kostenlosen Hobby-Tarif von Vercel läuft.
 
-Im Vercel-Projekt unter *Storage* (Marketplace) **Upstash for Redis** hinzufügen und mit dem Projekt verbinden. Die nötigen Umgebungsvariablen setzt Vercel automatisch. Danach einmal neu deployen. Das kostenlose Kontingent reicht für viele Spieleabende.
+**2. Spielen**
 
-**3. Spielen**
-
-Seite öffnen, „Spiel anlegen“, im Laptop am Beamer den Raumcode unter „Spiel beitreten“ eingeben (oder in der Regie „Geräte verbinden“ nutzen). Einmal auf „Beamer bereit?“ klicken, damit Ton und Vollbild freigeschaltet sind. Viel Spaß!
+Seite öffnen und „Spiel anlegen“. Am Laptop am Beamer den sechsstelligen Raumcode unter „Spiel beitreten“ eingeben (oder in der Regie „Geräte verbinden“ nutzen) und einmal auf „Beamer bereit?“ klicken, damit Ton und Vollbild freigeschaltet sind. Sobald die Regie „Mit Board verbunden“ zeigt, kann es losgehen. Viel Spaß!
 
 Die ausführliche Schritt-für-Schritt-Anleitung findest du in [docs/deployment.md](docs/deployment.md).
 
@@ -51,7 +49,7 @@ npm install
 npm run dev
 ```
 
-Dann <http://localhost:3000> öffnen. Ohne Redis-Zugangsdaten speichert die App die Räume im Arbeitsspeicher. Das genügt völlig zum Ausprobieren und für den lokalen Modus.
+Dann <http://localhost:3000> öffnen. Es wird nichts weiter benötigt.
 
 ## Dokumentation
 
@@ -60,7 +58,7 @@ Dann <http://localhost:3000> öffnen. Ohne Redis-Zugangsdaten speichert die App 
 | [Spielanleitung](docs/spielanleitung.md) | Ablauf eines Spieleabends, Klauen, Multiplikator, Tastaturkürzel, Checkliste und Hilfe bei Problemen |
 | [Fragen und Kataloge](docs/fragen.md) | Fragen-Editor, Dateiformat, Import und Tipps für eine gute Umfrage |
 | [Sounds](docs/sounds.md) | Welche Datei wann erklingt und wie die Sounds auf das Board-Gerät kommen |
-| [Deployment](docs/deployment.md) | Vercel, Upstash Redis, Umgebungsvariablen, Kosten, lokaler Betrieb |
+| [Deployment](docs/deployment.md) | Vercel, optionale Einstellungen für schwierige Netze, Kosten, Betrieb ohne Internet |
 | [Architektur](docs/architektur.md) | Aufbau, Datenfluss, Spielzustand, Sicherheit und Tests |
 
 ## Einblicke
@@ -78,7 +76,7 @@ Dann <http://localhost:3000> öffnen. Ohne Redis-Zugangsdaten speichert die App 
 
 ## Technik in Kürze
 
-Next.js 15 (App Router) mit React 19 und TypeScript, Upstash Redis als Spielstand-Speicher, Server-Sent Events für die Live-Aktualisierung, Web Audio für die Sounds. Die Spiellogik ist eine reine Funktion in [`lib/game.ts`](lib/game.ts) und mit Vitest getestet.
+Next.js 15 (App Router) mit React 19 und TypeScript als statische Seite. Regie und Board verbinden sich per WebRTC ([PeerJS](https://peerjs.com)) direkt miteinander, das Board ist dabei die Zentrale und merkt sich den Spielstand. Web Audio spielt die Sounds. Die Spiellogik ist eine reine Funktion in [`lib/game.ts`](lib/game.ts) und mit Vitest getestet.
 
 ```bash
 npm test

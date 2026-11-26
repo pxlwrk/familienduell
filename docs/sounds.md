@@ -26,7 +26,7 @@ Die Original-Sounds stammen aus der TV-Sendung. Deshalb sind sie nicht Teil dies
 Das Board sucht für jeden Sound in dieser Reihenfolge:
 
 1. **Upload im Browser** des Board-Geräts (gespeichert in IndexedDB)
-2. **Datei auf dem Server** unter `public/sounds/`
+2. **Datei auf der Webseite** unter `public/sounds/`
 3. **Ersatzton**, der im Browser erzeugt wird (das Intro bleibt dann stumm)
 
 ### Weg 1: Upload im Browser (empfohlen für Vercel)
@@ -43,7 +43,7 @@ Die Dateien bleiben in diesem Browser gespeichert, auch nach einem Neustart. Sie
 
 Lege die MP3-Dateien mit den Namen aus der Tabelle in `public/sounds/` ab. Für die lokale Entwicklung (`npm run dev`) ist das der bequemste Weg.
 
-Bei einem Deployment aus GitHub kommen diese Dateien nicht mit, weil sie per `.gitignore` ausgeschlossen sind. Möchtest du sie trotzdem mit auf den Server bringen, veröffentliche direkt aus deinem lokalen Ordner mit der Vercel CLI:
+Bei einem Deployment aus GitHub kommen diese Dateien nicht mit, weil sie per `.gitignore` ausgeschlossen sind. Möchtest du sie trotzdem mitliefern, veröffentliche direkt aus deinem lokalen Ordner mit der Vercel CLI:
 
 ```bash
 npx vercel deploy --prod

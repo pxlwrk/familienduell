@@ -177,7 +177,7 @@ export default function Board({ state, animate = true, message }: { state: GameS
             <div className="screen">
               <div className="view">
                 <div className="center">
-                  <div className="mid">{message ?? "VERBINDE"}</div>
+                  <FitText className="mid" text={message ?? "VERBINDE"} max={76} min={36} />
                   <div className="smallt cursor">_</div>
                 </div>
               </div>

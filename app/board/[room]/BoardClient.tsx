@@ -2,12 +2,14 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Board from "@/components/Board";
 import type { GameState } from "@/lib/types";
-import { isLocal, sendPresence, subscribeRoom, type Conn } from "@/lib/sync";
+import { hostBoard, isLocal, type BoardHost, type BoardStatus } from "@/lib/sync";
 import { SoundPlayer } from "@/lib/sounds";
 
 export default function BoardClient({ room }: { room: string }) {
   const [state, setState] = useState<GameState | null>(null);
-  const [conn, setConn] = useState<Conn>("connecting");
+  const [status, setStatus] = useState<BoardStatus>("connecting");
+  const [regies, setRegies] = useState(0);
+  const host = useRef<BoardHost | null>(null);
   const [ready, setReady] = useState(false);
   const [idle, setIdle] = useState(false);
   const player = useRef<SoundPlayer | null>(null);
@@ -15,18 +17,23 @@ export default function BoardClient({ room }: { room: string }) {
   const lastV = useRef(0);
   const wake = useRef<WakeLockSentinel | null>(null);
 
-  // Spielstand empfangen
+  // Das Board ist die Zentrale: Regie-Geräte verbinden sich direkt hierher
   useEffect(() => {
     player.current ??= new SoundPlayer();
-    return subscribeRoom(
-      room,
-      (s) => {
+    const h = hostBoard(room, {
+      state: (s) => {
         if (s.v < lastV.current && !isLocal(room)) return;
         lastV.current = s.v;
         setState(s);
       },
-      setConn,
-    );
+      status: setStatus,
+      regies: setRegies,
+    });
+    host.current = h;
+    return () => {
+      h.stop();
+      host.current = null;
+    };
   }, [room]);
 
   // Sounds: jedes Ereignis genau einmal, alte Ereignisse beim ersten Laden ignorieren
@@ -71,12 +78,12 @@ export default function BoardClient({ room }: { room: string }) {
   // Herzschlag an die Regie: online, Ton freigeschaltet, Soundquellen
   const beat = useCallback(() => {
     const p = player.current;
-    void sendPresence(room, {
+    host.current?.setPresence({
       audio: !!p?.unlocked,
       fullscreen: !!document.fullscreenElement,
-      sounds: p?.sources ?? {},
+      sounds: { ...(p?.sources ?? {}) },
     });
-  }, [room]);
+  }, []);
 
   useEffect(() => {
     beat();
@@ -119,18 +126,33 @@ export default function BoardClient({ room }: { room: string }) {
     };
   }, []);
 
-  const msg = conn === "gone" ? "RAUM NICHT GEFUNDEN" : undefined;
+  const msg =
+    status === "taken"
+      ? "BOARD LÄUFT SCHON IN EINEM ANDEREN FENSTER"
+      : status === "connecting"
+        ? "VERBINDE"
+        : `WARTE AUF DIE REGIE · RAUM ${room}`;
+  const statusLine =
+    status === "taken"
+      ? "DIESES BOARD IST SCHON IN EINEM ANDEREN FENSTER GEÖFFNET"
+      : status === "live"
+        ? regies > 0
+          ? `${regies} REGIE${regies > 1 ? "N" : ""} VERBUNDEN`
+          : "BEREIT, WARTE AUF DIE REGIE"
+        : status === "offline"
+          ? "KEINE VERBINDUNG ZUM VERMITTLUNGSSERVER"
+          : "VERBINDE …";
 
   return (
     <div className={`board-page${idle && ready ? " nocursor" : ""}`}>
-      <Board state={conn === "gone" ? null : state} message={msg} />
+      <Board state={state} message={msg} />
       {!ready && (
         <div className="start-ov" onClick={start} role="button" tabIndex={0} onKeyDown={(e) => e.key === "Enter" && start()}>
           <div className="startbox">
             <div className="h">BEAMER BEREIT?</div>
             <div className="s">KLICKEN, DAMIT TON UND VOLLBILD FUNKTIONIEREN</div>
             <div className="meta">
-              {isLocal(room) ? "LOKALER MODUS" : `RAUM ${room}`} · F = VOLLBILD ·{" "}
+              {isLocal(room) ? "LOKALER MODUS" : `RAUM ${room} · ${statusLine}`} · F = VOLLBILD ·{" "}
               <a href="/sounds" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>
                 SOUNDS VERWALTEN
               </a>
@@ -138,7 +160,7 @@ export default function BoardClient({ room }: { room: string }) {
           </div>
         </div>
       )}
-      {ready && conn === "connecting" && state && <div className="board-msg">VERBINDUNG WIRD WIEDERHERGESTELLT …</div>}
+      {ready && !isLocal(room) && status === "taken" && <div className="board-msg">{statusLine}</div>}
     </div>
   );
 }

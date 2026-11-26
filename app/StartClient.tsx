@@ -6,7 +6,7 @@ import Board from "@/components/Board";
 import { apply, freshState } from "@/lib/game";
 import { DEFAULT_CATALOG } from "@/lib/catalogs";
 import type { Catalog } from "@/lib/types";
-import { createRoom, lastRoom, LOCAL_ROOM, Publisher } from "@/lib/sync";
+import { CODE_LENGTH, createRoom, lastRoom, LOCAL_ROOM, Publisher } from "@/lib/sync";
 import { loadLibrary } from "@/lib/library";
 
 /** Beispielzustand für die Vorschau auf der Startseite */
@@ -31,17 +31,12 @@ export default function StartClient() {
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
-  const [health, setHealth] = useState<{ store: string; vercel: boolean } | null>(null);
   const demo = useMemo(demoState, []);
 
   useEffect(() => {
     setLibrary(loadLibrary());
     const lr = lastRoom();
     if (lr) setCode(lr);
-    fetch("/api/health")
-      .then((r) => r.json())
-      .then(setHealth)
-      .catch(() => {});
   }, []);
 
   const initial = () => {
@@ -62,11 +57,11 @@ export default function StartClient() {
   };
 
   const startLocal = () => {
-    new Publisher(LOCAL_ROOM, () => {}, () => {}).publish(initial());
+    new Publisher(LOCAL_ROOM).publish(initial());
     router.push(`/regie/${LOCAL_ROOM}`);
   };
 
-  const cleanCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  const cleanCode = code.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, CODE_LENGTH);
 
   return (
     <div className="start">
@@ -87,18 +82,10 @@ export default function StartClient() {
         </div>
       </section>
 
-      {health && health.store === "memory" && health.vercel && (
-        <div className="notice">
-          <strong>Hinweis:</strong> Es ist noch keine Upstash-Redis-Datenbank verbunden. Damit Regie und Board zuverlässig über
-          mehrere Geräte zusammenspielen, verbinde bitte Upstash Redis in deinem Vercel-Projekt (Anleitung in{" "}
-          <code>docs/deployment.md</code>). Der lokale Modus funktioniert schon jetzt.
-        </div>
-      )}
-
       <section className="cards">
         <div className="card">
           <h2>Neues Spiel</h2>
-          <p>Lege einen Spielraum an. Du landest direkt in der Regie und kannst von dort das Board und weitere Geräte verbinden.</p>
+          <p>Lege einen Spielraum an. Du landest direkt in der Regie und kannst von dort das Board und weitere Geräte verbinden. Komplett kostenlos, ohne Anmeldung.</p>
           <label htmlFor="cat">Fragenkatalog</label>
           <select id="cat" value={catId} onChange={(e) => setCatId(e.target.value)}>
             {library.map((c) => (
@@ -121,14 +108,14 @@ export default function StartClient() {
 
         <div className="card">
           <h2>Spiel beitreten</h2>
-          <p>Gib den Raumcode ein, den die Regie oben anzeigt, und öffne auf diesem Gerät das Board für den Beamer.</p>
+          <p>Gib den sechsstelligen Raumcode ein, den die Regie oben anzeigt, und öffne auf diesem Gerät das Board für den Beamer.</p>
           <label htmlFor="code">Raumcode</label>
-          <input id="code" className="codein" value={cleanCode} onChange={(e) => setCode(e.target.value)} placeholder="ABCD" autoComplete="off" />
+          <input id="code" className="codein" value={cleanCode} onChange={(e) => setCode(e.target.value)} placeholder="ABC123" autoComplete="off" />
           <div className="grow" />
-          <button className="solid" disabled={cleanCode.length < 4} onClick={() => router.push(`/board/${cleanCode}`)}>
+          <button className="solid" disabled={cleanCode.length < CODE_LENGTH} onClick={() => router.push(`/board/${cleanCode}`)}>
             Als Board öffnen
           </button>
-          <button disabled={cleanCode.length < 4} onClick={() => router.push(`/regie/${cleanCode}`)}>
+          <button disabled={cleanCode.length < CODE_LENGTH} onClick={() => router.push(`/regie/${cleanCode}`)}>
             Als Regie öffnen
           </button>
         </div>
@@ -136,7 +123,7 @@ export default function StartClient() {
         <div className="card">
           <h2>Lokaler Modus</h2>
           <p>
-            Ein Laptop, zwei Fenster: Regie und Board laufen im selben Browser, ganz ohne Datenbank. Ideal, wenn du den Laptop
+            Ein Laptop, zwei Fenster: Regie und Board laufen im selben Browser, ganz ohne Internetverbindung zwischen Geräten. Ideal, wenn du den Laptop
             selbst bedienst. Nutzt Katalog und Teams aus „Neues Spiel“.
           </p>
           <div className="grow" />

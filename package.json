@@ -15,12 +15,11 @@
     "node": ">=20"
   },
   "dependencies": {
-    "@upstash/redis": "^1.41.1",
     "next": "^15.5.29",
+    "peerjs": "^1.5.5",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1",
-    "server-only": "^0.0.1"
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3.3.7",
@@ -30,6 +29,7 @@
     "@types/react-dom": "^19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-next": "^15.5.29",
+    "peer": "^1.0.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.2"
   }

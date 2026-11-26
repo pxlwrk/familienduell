@@ -18,7 +18,7 @@ Dazu gibt es den [Fragen-Editor](fragen.md) unter `/fragen` und die [Soundverwal
 
 ### 1. Spiel anlegen
 
-Öffne die Startseite, wähle unter „Neues Spiel“ den Fragenkatalog, trage die Teamnamen ein und tippe auf **Spiel anlegen**. Du landest direkt in der Regie. Oben siehst du den vierstelligen **Raumcode**.
+Öffne die Startseite, wähle unter „Neues Spiel“ den Fragenkatalog, trage die Teamnamen ein und tippe auf **Spiel anlegen**. Du landest direkt in der Regie. Oben siehst du den sechsstelligen **Raumcode**. Die Regie funktioniert sofort, auch wenn das Board noch nicht geöffnet ist. Sobald es da ist, verbinden sich beide von selbst.
 
 ![Startseite](img/startseite.webp)
 
@@ -48,10 +48,12 @@ Oben in der Regie zeigen zwei Anzeigen den Zustand:
 
 | Anzeige | Bedeutung |
 |---|---|
-| 🟢 **Live** | Die Regie ist mit dem Raum verbunden. |
+| 🟢 **Mit Board verbunden** | Die Regie hat eine direkte Verbindung zum Board. |
+| 🟡 **Suche Board …** | Das Board ist noch nicht geöffnet oder gerade nicht erreichbar. Die Regie versucht es alle paar Sekunden erneut. |
+| 🔴 **Kein Zugriff** | Das Board gehört zu einer anderen Regie (siehe unten). |
 | 🟢 **Board bereit** | Das Board ist online und der Ton ist freigeschaltet. |
 | 🟡 **Board: Ton noch nicht freigeschaltet** | Am Board wurde „Beamer bereit?“ noch nicht angeklickt. |
-| 🔴 **Board offline** | Es ist gerade kein Board geöffnet oder es hat die Verbindung verloren. |
+| 🔴 **Board offline** | Es besteht gerade keine Verbindung zum Board. |
 
 Unter **Ton testen** spielst du jeden Sound einmal am Board ab. Darunter siehst du, woher jeder Sound kommt (Upload, Server oder Ersatzton).
 
@@ -103,7 +105,7 @@ Jede Runde hat im Fragenkatalog einen Multiplikator (einfach, doppelt oder dreif
 
 ## Lokaler Modus
 
-Du bedienst den Laptop am Beamer selbst und brauchst kein Smartphone? Dann wähle auf der Startseite **Lokal starten**. Regie und Board laufen in zwei Fenstern desselben Browsers und sprechen direkt miteinander, ganz ohne Datenbank. Klicke in der Regie auf **Board öffnen** und ziehe das neue Fenster auf den Beamer.
+Du bedienst den Laptop am Beamer selbst und brauchst kein Smartphone? Dann wähle auf der Startseite **Lokal starten**. Regie und Board laufen in zwei Fenstern desselben Browsers und sprechen direkt miteinander, ganz ohne Netzwerkverbindung zwischen Geräten. Das ist auch die zuverlässigste Rückfallebene, falls das WLAN streikt. Klicke in der Regie auf **Board öffnen** und ziehe das neue Fenster auf den Beamer.
 
 ## Checkliste vor der Feier
 
@@ -120,9 +122,11 @@ Du bedienst den Laptop am Beamer selbst und brauchst kein Smartphone? Dann wähl
 | Problem | Lösung |
 |---|---|
 | **Kein Ton am Board** | Auf dem Board einmal „Beamer bereit?“ anklicken. Prüfe die Lautstärke des Geräts. In der Regie unter **Ton testen** siehst du, ob die Sounds geladen sind. |
-| **„Board offline“ in der Regie** | Board-Fenster neu laden. Das Board meldet sich alle fünf Sekunden. Nach dem Neuladen erneut „Beamer bereit?“ anklicken. |
-| **Board zeigt „Verbindung wird wiederhergestellt“** | Kurzer Netzwerkaussetzer. Das Board verbindet sich von selbst neu und holt den aktuellen Stand. |
-| **Board zeigt „Raum nicht gefunden“** | Räume bleiben 48 Stunden nach der letzten Aktion erhalten. Lege einfach ein neues Spiel an. |
+| **Regie zeigt dauerhaft „Suche Board …“** | Ist das Board mit genau diesem Raumcode geöffnet? Beide Geräte brauchen Internet für den Verbindungsaufbau. Am zuverlässigsten klappt es, wenn Handy und Laptop im selben WLAN sind. |
+| **Gäste-WLAN verbindet nicht** | Manche Gäste- oder Hotel-WLANs verbieten Verbindungen zwischen Geräten. Dann hilft ein Hotspot vom Handy, mit dem sich auch der Laptop verbindet, oder der lokale Modus. Für Dauerprobleme lässt sich ein TURN-Server eintragen (siehe [Deployment](deployment.md)). |
+| **„Board offline“ in der Regie** | Board-Fenster neu laden. Der Spielstand bleibt am Board gespeichert, die Regie verbindet sich nach wenigen Sekunden von selbst. Danach erneut „Beamer bereit?“ anklicken. |
+| **Board zeigt „Schon in einem anderen Fenster geöffnet“** | Pro Raum kann nur ein Board laufen. Schließe das andere Fenster. Direkt nach dem Neuladen kann der Hinweis einige Sekunden erscheinen, bis die alte Anmeldung abgelaufen ist. |
+| **Regie zeigt „Kein Zugriff“** | Das Board übernimmt den Schlüssel der ersten Regie, die sich verbindet. Weitere Regie-Geräte bitte immer über den QR-Code „Regie“ der bestehenden Regie hinzufügen. |
 | **Handy-Regie sagt „nicht freigeschaltet“** | Den QR-Code „Regie“ unter **Geräte verbinden** scannen. Nur so kommt der Schlüssel aufs Handy. |
 | **Bildschirm wird dunkel** | Das Board hält den Bildschirm wach, solange es sichtbar ist. Sonst Bildschirmschoner und Energiesparen am Laptop abschalten. |
 | **Hinweis „Ein anderes Regie-Gerät war schneller“** | Zwei Regie-Geräte haben gleichzeitig gedrückt. Die Regie übernimmt automatisch den aktuellen Stand, einfach weiterspielen. |

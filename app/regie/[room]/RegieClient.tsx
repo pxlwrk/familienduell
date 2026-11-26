@@ -63,24 +63,16 @@ export default function RegieClient({ room }: { room: string }) {
   // Verbindung zum Raum
   useEffect(() => {
     if (!hasKey) return;
-    pub.current = new Publisher(
-      room,
-      (server) => {
-        stateRef.current = server;
-        setState(server);
-        show("Ein anderes Regie-Gerät war schneller. Der aktuelle Stand wurde übernommen.");
-      },
-      show,
-    );
+    pub.current = new Publisher(room);
     if (local && !loadLocalState()) commit(freshState());
     const unsub = subscribeRoom(
       room,
-      (s) => {
-        if (pub.current?.busy) return;
+      (s, reject) => {
         const cur = stateRef.current;
-        if (!cur || s.v > cur.v || (local && s.v !== cur.v)) {
+        if (!cur || s.v > cur.v || reject || (local && s.v !== cur.v)) {
           stateRef.current = s;
           setState(s);
+          if (reject) show("Ein anderes Regie-Gerät war schneller. Der aktuelle Stand wurde übernommen.");
         }
       },
       setConn,
@@ -240,12 +232,11 @@ export default function RegieClient({ room }: { room: string }) {
       <div className="admin">
         <div className="locked panel">
           <h2>Regie für Raum {room}</h2>
-          <p>{conn === "gone" ? "Diesen Raum gibt es nicht mehr. Räume bleiben 48 Stunden nach der letzten Aktion erhalten." : "Verbinde mit dem Spiel …"}</p>
-          {conn === "gone" && (
-            <Link className="btn solid" href="/" style={{ marginTop: 12 }}>
-              Neues Spiel anlegen
-            </Link>
-          )}
+          <p style={{ lineHeight: 1.6 }}>
+            {conn === "denied"
+              ? "Das Board dieses Raums gehört zu einer anderen Regie. Bitte scanne in der bestehenden Regie den QR-Code „Regie“."
+              : "Warte auf das Board … Sobald das Board am Beamer geöffnet ist, wird der aktuelle Spielstand übernommen."}
+          </p>
         </div>
       </div>
     );
@@ -274,8 +265,8 @@ export default function RegieClient({ room }: { room: string }) {
         </h1>
         {!local && <span className="code" title="Raumcode">{room}</span>}
         <div className="pills">
-          <span className={`pill ${conn === "live" ? "ok" : conn === "gone" ? "bad" : "warn"}`}>
-            {conn === "live" ? (local ? "Lokal" : "Live") : conn === "gone" ? "Raum abgelaufen" : "Verbinde …"}
+          <span className={`pill ${conn === "live" ? "ok" : conn === "denied" ? "bad" : "warn"}`}>
+            {conn === "live" ? (local ? "Lokal" : "Mit Board verbunden") : conn === "denied" ? "Kein Zugriff" : "Suche Board …"}
           </span>
           <span className={`pill ${boardPill.cls}`}>{boardPill.text}</span>
         </div>
@@ -293,6 +284,12 @@ export default function RegieClient({ room }: { room: string }) {
         </Link>
       </div>
 
+      {conn === "denied" && !local && (
+        <div className="steal-hint" style={{ margin: "12px 20px 0" }}>
+          <strong>Kein Zugriff aufs Board.</strong> Das Board dieses Raums hat bereits eine andere Regie. Öffne die Regie über den
+          QR-Code „Regie“ der bestehenden Regie oder lege ein neues Spiel an.
+        </div>
+      )}
       <div className="awrap">
         <div className="stack">
           <div className="panel">

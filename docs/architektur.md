@@ -8,31 +8,25 @@ Ein Blick unter die Haube für alle, die das Familienduell erweitern oder verste
 
 ```mermaid
 flowchart LR
-  subgraph Geräte
+  subgraph Vercel["Vercel (nur statische Dateien)"]
+    WEB[Next.js-Seiten]
+  end
+  VM["PeerJS-Vermittlungsserver<br/>(nur Verbindungsaufbau)"]
+  subgraph Feier["Auf der Feier"]
+    B["Board<br/>Beamer-Laptop<br/>= Zentrale"]
     R1[Regie<br/>Smartphone]
     R2[Regie<br/>Laptop]
-    B[Board<br/>Beamer-Laptop]
   end
-  subgraph Vercel
-    API["/api/room/…<br/>PUT, GET"]
-    SSE["/api/room/…/stream<br/>Server-Sent Events"]
-    P["/api/room/…/presence"]
-  end
-  DB[(Upstash Redis)]
 
-  R1 -- "neuer Spielstand (PUT)" --> API
-  R2 -- "neuer Spielstand (PUT)" --> API
-  API --> DB
-  SSE -- "pollt Versionsnummer" --> DB
-  SSE -- "Spielstand bei Änderung" --> B
-  SSE -- "Spielstand bei Änderung" --> R1
-  SSE -- "Spielstand bei Änderung" --> R2
-  B -- "Herzschlag alle 5 s" --> P
-  P --> DB
-  R1 -. "Board-Status abfragen" .-> P
+  WEB -. "Seite laden" .-> B
+  WEB -. "Seite laden" .-> R1
+  B -- "meldet sich als familienduell-v2-RAUMCODE an" --> VM
+  R1 -- "sucht das Board" --> VM
+  R1 <== "WebRTC DataChannel<br/>Spielstand, Präsenz" ==> B
+  R2 <== "WebRTC DataChannel" ==> B
 ```
 
-Das Prinzip stammt aus der ersten Version: **Nur die Regie verändert den Spielstand, das Board rendert ihn nur und spielt die Sounds ab.** Neu ist der Transportweg über einen kleinen Server mit Redis statt der Datenbank von claude.ai.
+Das Prinzip stammt aus der ersten Version: **Nur die Regie verändert den Spielstand, das Board stellt ihn dar und spielt die Sounds ab.** Neu ist, dass das Board gleichzeitig die **Zentrale** ist: Es nimmt die Verbindungen der Regie-Geräte an, speichert den Stand und verteilt ihn weiter. Ein eigener Server oder eine Datenbank ist nicht nötig.
 
 ## Verzeichnisse
 
@@ -40,11 +34,9 @@ Das Prinzip stammt aus der ersten Version: **Nur die Regie verändert den Spiels
 app/
   page.tsx, StartClient.tsx        Startseite
   regie/[room]/RegieClient.tsx     Regie
-  board/[room]/BoardClient.tsx     Board-Seite: Verbindung, Sounds, Vollbild, Wake Lock
+  board/[room]/BoardClient.tsx     Board-Seite: Zentrale, Sounds, Vollbild, Wake Lock
   fragen/EditorClient.tsx          Fragen-Editor
   sounds/SoundsClient.tsx          Soundverwaltung
-  api/room/…                       API-Routen (Raum anlegen, Stand lesen und schreiben, Stream, Präsenz)
-  api/health/route.ts              Zeigt, ob Redis verbunden ist
   *.css                            Styles; board.css enthält das TV-Design
 components/
   Board.tsx                        Das Board als reine Darstellung des Spielstands
@@ -54,8 +46,8 @@ lib/
   game.ts                          Spiellogik als reine Funktionen
   types.ts                         Datentypen
   catalogs.ts                      Beispielkatalog, Import, Prüfung
-  store.ts                         Speicher: Upstash Redis oder Arbeitsspeicher
-  sync.ts                          Verbindung im Browser: Stream, Schreiben, lokaler Modus
+  sync.ts                          Verbindung: Regie-Link, Board-Zentrale, lokaler Modus
+  peer.ts                          PeerJS-Einstellungen (STUN, TURN, eigener Server)
   sounds.ts                        Laden und Abspielen der Sounds, Ersatztöne
   library.ts                       Kataloge im Browser speichern
 tests/game.test.ts                 Tests der Spiellogik
@@ -87,20 +79,50 @@ Alle Änderungen laufen über `apply(state, action)` in [`lib/game.ts`](../lib/g
 
 Sounds und X-Einblendungen sind Ereignisse mit fortlaufender Nummer (`seq`). Das Board merkt sich beim ersten Empfang die aktuelle Nummer und spielt danach nur Ereignisse mit höherer Nummer ab. So erklingt jeder Sound genau einmal, unabhängig von Uhrzeiten oder Verzögerungen. Auch nach einem Rückgängig läuft der Zähler weiter, damit keine alten Sounds erneut starten.
 
-## Synchronisation
+## Synchronisation per WebRTC
 
-- **Schreiben:** Die Regie berechnet den neuen Zustand lokal und sendet ihn per `PUT /api/room/CODE` mit dem Header `x-admin-key`. Es läuft immer höchstens eine Anfrage gleichzeitig, danach wird nur der neueste Stand nachgeschickt.
-- **Konflikte:** Der Server nimmt nur Stände mit höherer Version an. Ist ein anderes Regie-Gerät schneller, antwortet er mit `409` und dem aktuellen Stand, den die Regie übernimmt.
-- **Lesen:** Board und Regie öffnen `GET /api/room/CODE/stream`. Der Stream fragt alle 350 ms die Versionsnummer in Redis ab und schickt den vollen Stand nur bei Änderungen. Nach rund 50 Sekunden endet die Verbindung, der Browser verbindet sich automatisch neu (`retry: 500`). Fällt der Stream ganz aus, wechselt der Client auf einfache Abfragen.
-- **Präsenz:** Das Board meldet alle fünf Sekunden, ob es online ist, ob der Ton freigeschaltet ist und woher die Sounds kommen. Die Regie zeigt das oben an.
-- **Lokaler Modus:** Für den Raum `LOKAL` laufen Stand und Präsenz über `BroadcastChannel` und `localStorage` zwischen Fenstern desselben Browsers, ganz ohne Server.
+### Raum anlegen
+
+Beim Anlegen erzeugt der Browser der Regie einen sechsstelligen **Raumcode** und einen zufälligen **Regie-Schlüssel** (UUID). Beides bleibt im `localStorage` der Regie. Es gibt keinen Server, der davon erfährt.
+
+### Verbindungsaufbau
+
+1. Das Board meldet sich beim PeerJS-Vermittlungsserver unter der festen ID `familienduell-v2-RAUMCODE` an.
+2. Jede Regie meldet sich mit einer zufälligen ID an und verbindet sich mit dieser Board-ID. Ist das Board noch nicht da, versucht sie es alle drei Sekunden erneut und arbeitet bis dahin lokal weiter.
+3. Über den aufgebauten **DataChannel** (zuverlässig, JSON) tauschen beide Nachrichten aus. Der Vermittlungsserver ist danach nicht mehr beteiligt.
+
+### Nachrichten
+
+| Richtung | Nachricht | Bedeutung |
+|---|---|---|
+| Regie → Board | `hello { key }` | Anmeldung mit Regie-Schlüssel |
+| Board → Regie | `welcome { state }` | Anmeldung akzeptiert, aktueller Stand des Boards (oder `null`) |
+| Board → Regie | `denied` | Falscher Schlüssel, Verbindung wird geschlossen |
+| Regie → Board | `state { key, state }` | Neuer Spielstand |
+| Board → Regie | `state { state }` | Stand von einer anderen Regie, an alle übrigen verteilt |
+| Board → Regie | `state { state, reject: true }` | Änderung abgelehnt, weil eine andere Regie schneller war |
+| Board → Regie | `presence { audio, fullscreen, sounds }` | Board-Status, alle fünf Sekunden |
+
+### Wer hat den aktuellen Stand?
+
+Entscheidend ist immer die **höhere Versionsnummer**. Nach `welcome` übernimmt die Regie den Stand des Boards, wenn er neuer ist, sonst schickt sie ihren eigenen. Das Board akzeptiert nur Stände mit höherer Version und speichert sie in seinem `localStorage`. Lädt jemand das Board neu, ist der Stand sofort wieder da. Die Regie speichert ihren Stand ebenfalls, damit sie ohne Board weiterarbeiten kann.
+
+### Lokaler Modus
+
+Für den Raum `LOKAL` laufen Stand und Präsenz über `BroadcastChannel` und `localStorage` zwischen Fenstern desselben Browsers, ganz ohne Netzwerk.
 
 ## Sicherheit
 
-- Beim Anlegen erzeugt der Server einen zufälligen **Regie-Schlüssel** (UUID). Nur wer ihn kennt, darf den Stand verändern. Er liegt im `localStorage` der Regie und wird über den QR-Code „Regie“ weitergegeben. Aus der Adresszeile wird er sofort entfernt.
-- Board und Präsenz sind ohne Schlüssel lesbar, damit das Board nur den Raumcode braucht.
-- Eingehende Stände werden auf Form und Größe (300 KB) geprüft.
-- Raumcodes bestehen aus vier Zeichen ohne verwechselbare Zeichen wie `0`, `O`, `1` oder `I`.
+- **Vertrauen beim ersten Kontakt:** Das Board übernimmt den Schlüssel der ersten Regie, die sich anmeldet, und speichert ihn. Danach nimmt es nur noch Änderungen mit genau diesem Schlüssel an. Fremde mit dem Board-Link können also nichts verändern.
+- Weitere Regie-Geräte bekommen den Schlüssel über den QR-Code „Regie“. Er steht im Adressteil nach `#`, wird also nie an einen Server übertragen und sofort aus der Adresszeile entfernt.
+- Eingehende Stände werden auf Form und Größe geprüft.
+- Raumcodes bestehen aus sechs Zeichen ohne verwechselbare Zeichen wie `0`, `O`, `1` oder `I`. Da der öffentliche Vermittlungsserver von vielen Anwendungen genutzt wird, tragen die IDs zusätzlich ein eigenes Präfix.
+
+## Warum WebRTC und kein eigener Server?
+
+Echtzeit über WebSockets (etwa mit Socket.io oder FeathersJS) braucht einen dauerhaft laufenden Prozess. Vercel stellt aber nur kurzlebige Funktionen bereit, die keine WebSocket-Verbindungen annehmen und keinen gemeinsamen Arbeitsspeicher haben. Man bräuchte also zusätzliches Hosting oder eine Datenbank. Mit WebRTC entfällt beides: Die Seite ist rein statisch und kostenlos, die Geräte sprechen direkt miteinander.
+
+**Grenzen:** Für den Verbindungsaufbau brauchen beide Geräte Internet und den Vermittlungsserver. In Netzen, die Direktverbindungen verhindern, hilft ein TURN-Server (siehe [Deployment](deployment.md)). Ohne Internet gibt es den lokalen Modus oder einen eigenen PeerJS-Server im WLAN.
 
 ## Das Board
 
@@ -114,6 +136,8 @@ npm test
 
 Die Tests in [`tests/game.test.ts`](../tests/game.test.ts) prüfen unter anderem Aufdecken mit Multiplikator, Rest aufdecken ohne Punkte, drei X mit anschließendem Klau-X, einmalige Punktevergabe, Neuberechnung beim Multiplikatorwechsel, Rückgängig und den Import des alten Formats.
 
+Für einen Test der Verbindung im lokalen Netz eignet sich ein eigener PeerJS-Server (`npx peerjs --port 9000`) zusammen mit den Variablen aus [Deployment](deployment.md).
+
 ## Was aus den offenen Punkten der ersten Version wurde
 
 | Offener Punkt | Lösung |
@@ -121,12 +145,13 @@ Die Tests in [`tests/game.test.ts`](../tests/game.test.ts) prüfen unter anderem
 | Rundenwechsel löscht die laufende Runde ohne Rückfrage | Bestätigungsdialog, wenn noch Punkte im Topf liegen |
 | Kein Rückgängig | Verlauf der letzten 30 Aktionen, Taste `Z` |
 | Sounds bleiben bei abweichenden Uhren aus | Fortlaufender Ereigniszähler statt Zeitstempel |
-| Regie sieht nicht, ob der Beamer online ist | Herzschlag des Boards mit Ton- und Soundstatus |
+| Regie sieht nicht, ob der Beamer online ist | Board meldet Verbindung, Ton- und Soundstatus |
 | Klauen zeigt drei X statt einem | Klau-Modus nach drei X, danach ein einzelnes X |
 | Lange Teamnamen werden abgeschnitten | Feste Bühne und automatische Schriftverkleinerung |
 | Bildschirmschoner | Wake Lock API am Board |
-| Board zeigt kurz einen alten Stand | Neutraler Ladebildschirm, bis der Live-Stand da ist |
+| Board zeigt kurz einen alten Stand | Board ist die Zentrale und lädt seinen gespeicherten Stand |
 | Ansicht bleibt dauerhaft gespeichert | Die Rolle ergibt sich aus der Adresse |
+| Geräteübergreifend nur als claude.ai Artifact | WebRTC zwischen beliebigen Geräten |
 
 ## Ideen für die Zukunft
 
