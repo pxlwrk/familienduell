@@ -1,0 +1,222 @@
+@font-face {
+  font-family: "Anton";
+  src: url("/fonts/anton.woff2") format("woff2");
+  font-display: block;
+}
+@font-face {
+  font-family: "VT323";
+  src: url("/fonts/vt323.woff2") format("woff2");
+  font-display: block;
+}
+
+:root {
+  --blue: #1b2bd8;
+  --blue-deep: #1220a6;
+  --ink: #141a4a;
+  --muted: #59608f;
+  --line: #d5d9f2;
+  --soft: #eef0fb;
+  --red: #ff3d2e;
+  --red-ink: #c4210f;
+  --green: #1f8a43;
+  --yel: #f1e21c;
+  --display: "Anton", Impact, "Arial Narrow", sans-serif;
+  --px: "VT323", "Courier New", monospace;
+  --text: "Helvetica Neue", Arial, system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  font-family: var(--text);
+  background: var(--soft);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+}
+a {
+  color: var(--blue);
+}
+.hidden {
+  display: none !important;
+}
+
+/* ---------- Bedienelemente (Regie, Start, Editor) ---------- */
+button,
+.btn {
+  font: inherit;
+  cursor: pointer;
+  border: 1.5px solid var(--blue);
+  background: #fff;
+  color: var(--blue);
+  padding: 8px 12px;
+  font-weight: 700;
+  border-radius: 6px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  line-height: 1.2;
+  transition: background 0.12s, transform 0.05s;
+}
+button:hover,
+.btn:hover {
+  background: #e6e9ff;
+}
+button:active,
+.btn:active {
+  transform: translateY(1px);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+  transform: none;
+}
+button:focus-visible,
+.btn:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid #ffb800;
+  outline-offset: 2px;
+}
+button.solid,
+.btn.solid {
+  background: var(--blue);
+  color: #fff;
+}
+button.solid:hover,
+.btn.solid:hover {
+  background: var(--blue-deep);
+}
+button.danger {
+  border-color: var(--red);
+  color: var(--red-ink);
+}
+button.danger:hover {
+  background: #ffeceb;
+}
+button.danger.solid {
+  background: var(--red);
+  color: #fff;
+}
+button.danger.solid:hover {
+  background: #e52f20;
+}
+button.on {
+  background: var(--blue);
+  color: #fff;
+}
+button.ghost,
+.btn.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+input,
+select,
+textarea {
+  font: inherit;
+  padding: 8px 10px;
+  border: 1.5px solid #c4c9ec;
+  border-radius: 6px;
+  width: 100%;
+  background: #fff;
+  color: var(--ink);
+}
+kbd {
+  font-family: inherit;
+  font-weight: 700;
+  border: 1px solid #c4c9ec;
+  border-bottom-width: 2px;
+  padding: 0 5px;
+  background: #fff;
+  border-radius: 4px;
+  font-size: 0.9em;
+}
+.panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+}
+.panel h2 {
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 700;
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.muted {
+  color: var(--muted);
+}
+.small {
+  font-size: 13px;
+}
+
+/* ---------- Dialog ---------- */
+.dlg-back {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(10, 14, 40, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.dlg {
+  background: #fff;
+  border-radius: 12px;
+  padding: 22px;
+  max-width: 460px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+}
+.dlg h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 26px;
+  margin-bottom: 8px;
+  color: var(--blue);
+}
+.dlg p {
+  line-height: 1.5;
+  margin-bottom: 18px;
+}
+.dlg .row {
+  justify-content: flex-end;
+}
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 14px;
+  transform: translateX(-50%);
+  z-index: 60;
+  background: var(--ink);
+  color: #fff;
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  max-width: calc(100% - 32px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}

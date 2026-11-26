@@ -1,0 +1,133 @@
+.ed {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 20px;
+  padding: 20px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+.lib {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lib .item {
+  text-align: left;
+  justify-content: flex-start;
+  border-color: var(--line);
+  color: var(--ink);
+  font-weight: 400;
+  display: block;
+}
+.lib .item strong {
+  display: block;
+}
+.lib .item span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.lib .item.on {
+  border-color: var(--blue);
+  background: #e6e9ff;
+}
+.meta-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.meta-grid label,
+.rq label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  display: block;
+  margin-bottom: 4px;
+}
+.round-ed {
+  border-top: 3px solid var(--blue);
+}
+.round-head {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+}
+.round-head h3 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 22px;
+  color: var(--blue);
+  margin-right: auto;
+}
+.rq {
+  display: grid;
+  grid-template-columns: 1fr 140px;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.arow {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1.3fr) 80px minmax(0, 1.5fr) auto;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.arow .n {
+  font-family: var(--display);
+  color: var(--blue);
+  text-align: center;
+}
+.arow .tools {
+  display: flex;
+  gap: 2px;
+}
+.arow .tools button {
+  padding: 6px 8px;
+  border-color: transparent;
+}
+.ahead {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.hints {
+  background: #fff4d6;
+  border: 1px solid #f0cf6b;
+  color: #5b4300;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.hints.ok {
+  background: #e3f6e8;
+  border-color: #9fd8b0;
+  color: #17532c;
+}
+.ed .preview {
+  max-width: 560px;
+}
+@media (max-width: 900px) {
+  .ed {
+    grid-template-columns: 1fr;
+    padding: 12px;
+  }
+  .meta-grid,
+  .rq {
+    grid-template-columns: 1fr;
+  }
+  .arow {
+    grid-template-columns: 24px 1fr 70px;
+  }
+  .arow .al-in {
+    grid-column: 2 / 4;
+  }
+  .arow .tools {
+    grid-column: 2 / 4;
+    justify-content: flex-end;
+  }
+  .ahead {
+    display: none;
+  }
+}

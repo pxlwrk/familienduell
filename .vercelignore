@@ -1,0 +1,8 @@
+# Steuert, was die Vercel CLI bei "vercel deploy" aus dem lokalen Ordner hochlädt.
+# Die Sounds in public/sounds/ werden hier bewusst NICHT ausgeschlossen,
+# damit sie bei einem CLI-Deployment mit auf den Server kommen.
+node_modules
+.next
+.env*
+.git
+docs/img

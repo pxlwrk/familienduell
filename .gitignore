@@ -1,0 +1,18 @@
+# Abhängigkeiten und Build
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# Umgebung
+.env*
+!.env.example
+.vercel
+
+# Sounds stammen aus der TV-Sendung und gehören nicht ins Repo
+public/sounds/*.mp3
+public/sounds/*.wav
+public/sounds/*.ogg
+
+.DS_Store

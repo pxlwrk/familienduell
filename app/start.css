@@ -1,0 +1,118 @@
+.start {
+  min-height: 100%;
+  background: #151517;
+  color: #fff;
+}
+.start-hero {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 40px 20px 10px;
+  display: grid;
+  grid-template-columns: 1fr 1.1fr;
+  gap: 32px;
+  align-items: center;
+}
+.start-hero h1 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: clamp(42px, 7vw, 76px);
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+}
+.start-hero h1 span {
+  color: var(--yel);
+}
+.start-hero p {
+  margin-top: 14px;
+  line-height: 1.6;
+  opacity: 0.85;
+  max-width: 460px;
+}
+.start-hero .preview {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.start-hero .preview .stage-wrap {
+  position: absolute;
+  inset: 0;
+}
+.cards {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 30px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.card {
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.card h2 {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 26px;
+  color: var(--blue);
+  line-height: 1.1;
+}
+.card p {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.card label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.card .grow {
+  flex: 1;
+}
+.card .codein {
+  font-family: var(--px);
+  font-size: 34px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 2px 8px;
+}
+.notice {
+  max-width: 1060px;
+  margin: 0 auto 10px;
+  background: #fff4d6;
+  color: #5b4300;
+  border-radius: 10px;
+  padding: 12px 16px;
+  line-height: 1.5;
+  font-size: 14px;
+}
+.start-foot {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 10px 20px 40px;
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 14px;
+}
+.start-foot a {
+  color: #fff;
+  opacity: 0.8;
+}
+@media (max-width: 900px) {
+  .start-hero {
+    grid-template-columns: 1fr;
+    padding-top: 24px;
+  }
+  .cards {
+    grid-template-columns: 1fr;
+  }
+}
